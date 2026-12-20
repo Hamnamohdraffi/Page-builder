@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page Builder – Template-Based Web Page Generator</title>
+<meta name="claude:search" content="A simple tool for building web pages from templates. You fill in a form for headline, summary, body text, image alt text and a call to action, see a live branded preview, and get a checklist of content standards plus the page's HTML code. Similar to a basic CMS page editor or landing page builder.">
+<style>
+:root{--bg:#f4f5f7;--surface:#fff;--ink:#1a1d24;--muted:#5b6270;--line:#d9dce3;--accent:#1d3557;--accent-ink:#fff;--ok:#1b6b3a;--ok-bg:#e1f4e8;--bad:#9b2226;--bad-bg:#fde8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161b;--surface:#1e2128;--ink:#eceef2;--muted:#a1a8b5;--line:#343944;--accent:#8fb4ea;--accent-ink:#10151d;--ok:#8fdcab;--ok-bg:#16301f;--bad:#ffb4b4;--bad-bg:#3a1a1a}}
+:root[data-theme="dark"]{--bg:#14161b;--surface:#1e2128;--ink:#eceef2;--muted:#a1a8b5;--line:#343944;--accent:#8fb4ea;--accent-ink:#10151d;--ok:#8fdcab;--ok-bg:#16301f;--bad:#ffb4b4;--bad-bg:#3a1a1a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Calibri,Carlito,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.45}
+main{max-width:1200px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0 0 2px;color:var(--accent)}
+.sub{color:var(--muted);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:14px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:12px}
+.panel h2{font-size:15px;margin:0 0 8px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:3px;margin-bottom:9px}
+input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:6px 8px;width:100%}
+textarea{min-height:90px;resize:vertical}
+.inline{flex-direction:row;align-items:center;gap:6px;color:var(--ink)}
+.inline input{width:auto}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.count{font-size:12px;color:var(--muted);text-align:right}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:flex;gap:8px;padding:5px 8px;border-radius:4px;margin-bottom:4px;font-size:14px}
+.checks .ok{background:var(--ok-bg);color:var(--ok)}
+.checks .bad{background:var(--bad-bg);color:var(--bad)}
+.score{font-weight:700;margin:0 0 8px}
+.pvwrap{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#fff}
+.code{font-family:Consolas,monospace;font-size:12px;min-height:160px;background:var(--bg)}
+summary{cursor:pointer;font-weight:600}
+/* brand style used by the preview and exported page */
+.pv{font-family:"Segoe UI",Arial,sans-serif;color:#1f2933;line-height:1.6;background:#fff}
+.pv .band{background:#1d3557;color:#fff;padding:10px 24px;font-size:14px;font-weight:600;letter-spacing:.3px}
+.pv .wrap{padding:24px;max-width:760px}
+.pv h1{font-size:30px;line-height:1.2;margin:0 0 10px;color:#1d3557}
+.pv .lead{font-size:18px;color:#3e4c59;margin:0 0 16px}
+.pv .img{height:150px;background:#dbe4ee;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#52606d;font-size:13px;margin:0 0 16px}
+.pv p{margin:0 0 12px}
+.pv ol{padding-left:22px;margin:0 0 12px}.pv li{margin-bottom:8px}
+.pv .cta{display:inline-block;background:#1b998b;color:#fff;text-decoration:none;font-weight:600;padding:10px 20px;border-radius:4px;margin-top:6px}
+.pv .tags{margin-top:18px;font-size:13px;color:#52606d}
+.pv .tags span{border:1px solid #cbd2d9;border-radius:3px;padding:1px 7px;margin-right:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>Page Builder</h1>
+<p class="sub">Choose a template, fill in the content, and check it against content standards. The brand style is a sample.</p>
+<div class="grid">
+<div>
+<section class="panel">
+<h2>Content</h2>
+<label>Template<select id="tpl"><option value="article">Insight article</option><option value="guide">Step-by-step guide</option></select></label>
+<label>Headline<input type="text" id="head"><span class="count" id="cHead"></span></label>
+<label>Summary<textarea id="sum" style="min-height:60px"></textarea><span class="count" id="cSum"></span></label>
+<label>Body (leave a blank line between paragraphs or steps)<textarea id="body"></textarea></label>
+<label class="inline"><input type="checkbox" id="useImg" checked> Include a main image</label>
+<label>Image alt text<input type="text" id="alt"></label>
+<label>Button label<input type="text" id="cta"></label>
+<label>Button link<input type="text" id="ctaUrl" placeholder="https://"></label>
+<label>Meta description (shown in search results)<textarea id="meta" style="min-height:60px"></textarea><span class="count" id="cMeta"></span></label>
+<label>Tags (separate with commas)<input type="text" id="tags"></label>
+</section>
+<section class="panel">
+<h2>Content standards check</h2>
+<p class="score" id="score"></p>
+<ul class="checks" id="checks"></ul>
+</section>
+</div>
+<div>
+<section class="panel">
+<h2>Live preview</h2>
+<div class="pvwrap"><div class="pv" id="pv"></div></div>
+</section>
+<section class="panel">
+<details><summary>Page HTML code</summary>
+<textarea class="code" id="code" readonly aria-label="Generated HTML code"></textarea>
+</details>
+</section>
+</div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const BRAND=document.querySelector("style").textContent.split("/* brand style used by the preview and exported page */")[1];
+const SAMPLE={head:"How retailers are using data to plan for 2027",sum:"Three practical ways retail teams are using customer and supply data to plan ahead with more confidence.",body:"Retailers have more data than ever, but many teams still plan using last year's numbers.\n\nThe teams making the most progress start with one question, such as which products sell out first, and build a simple weekly report around it.\n\nA shared view of stock, sales and customer feedback helps buyers, marketers and store managers make the same decision.",alt:"Shop assistant checking stock levels on a tablet",cta:"Read the full report",ctaUrl:"https://example.com/report",meta:"See how retail teams use sales, stock and customer data to plan for 2027, with three practical steps to start.",tags:"Retail, Data, Planning"};
+Object.keys(SAMPLE).forEach(k=>$(k).value=SAMPLE[k]);
+function get(){return{tpl:$("tpl").value,head:$("head").value.trim(),sum:$("sum").value.trim(),body:$("body").value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean),useImg:$("useImg").checked,alt:$("alt").value.trim(),cta:$("cta").value.trim(),ctaUrl:$("ctaUrl").value.trim(),meta:$("meta").value.trim(),tags:$("tags").value.split(",").map(s=>s.trim()).filter(Boolean)}}
+function inner(f){
+const url=/^https?:\/\//.test(f.ctaUrl)?f.ctaUrl:"#";
+const body=f.tpl==="guide"?`<ol>${f.body.map(p=>`<li>${esc(p)}</li>`).join("")}</ol>`:f.body.map(p=>`<p>${esc(p)}</p>`).join("");
+return `<div class="band">Sample Brand</div><div class="wrap"><h1>${esc(f.head)}</h1><p class="lead">${esc(f.sum)}</p>${f.useImg?`<div class="img" role="img" aria-label="${esc(f.alt)}">Main image placeholder</div>`:""}${body}${f.cta?`<a class="cta" href="${esc(url)}">${esc(f.cta)}</a>`:""}${f.tags.length?`<div class="tags">${f.tags.map(t=>`<span>${esc(t)}</span>`).join("")}</div>`:""}</div>`}
+function checks(f){
+const w=f.head.split(/\s+/).filter(Boolean).length;
+const raw=[$("head").value,$("sum").value,$("body").value].join("\n");
+return[
+[f.head.length>=20&&f.head.length<=60,"Headline is 20 to 60 characters",f.head.length+" characters"],
+[f.head!==f.head.toUpperCase()||!f.head,"Headline is not all capitals",""],
+[f.sum.length>=50&&f.sum.length<=160,"Summary is 50 to 160 characters",f.sum.length+" characters"],
+[f.meta.length>=50&&f.meta.length<=155,"Meta description is 50 to 155 characters",f.meta.length+" characters"],
+[f.body.length>=2,"Body has at least two paragraphs or steps",f.body.length+" found"],
+[!f.useImg||(f.alt.length>=10&&f.alt.length<=125),"Image has alt text of 10 to 125 characters",f.useImg?f.alt.length+" characters":"No image"],
+[f.cta.split(/\s+/).filter(Boolean).length>=2&&!/click here|here$/i.test(f.cta),"Button label is descriptive (not \"click here\")",""],
+[/^https:\/\//.test(f.ctaUrl),"Button link starts with https://",""],
+[f.tags.length>=1,"At least one tag is added",f.tags.length+" tags"],
+[!/ {2,}/.test(raw),"No double spaces in the text",""]
+]}
+function update(){
+const f=get();
+$("pv").innerHTML=inner(f);
+$("cHead").textContent=f.head.length+" characters";$("cSum").textContent=f.sum.length+" characters";$("cMeta").textContent=f.meta.length+" characters";
+const c=checks(f),p=c.filter(x=>x[0]).length;
+$("score").textContent=`${p} of ${c.length} checks passed`;
+$("checks").innerHTML=c.map(x=>`<li class="${x[0]?"ok":"bad"}"><span aria-hidden="true">${x[0]?"\u2713":"\u2717"}</span><span>${x[1]}${x[2]?" ("+x[2]+")":""}</span></li>`).join("");
+$("code").value=`<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${esc(f.head)}</title>\n<meta name="description" content="${esc(f.meta)}">\n<meta name="keywords" content="${esc(f.tags.join(", "))}">\n<style>${BRAND}</style>\n</head>\n<body>\n<div class="pv">${inner(f)}</div>\n</body>\n</html>`}
+document.querySelectorAll("input,textarea,select").forEach(e=>e.addEventListener("input",update));
+update();
+</script>
+</body>
+</html>
